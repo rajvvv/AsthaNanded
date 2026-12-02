@@ -1,0 +1,54 @@
+{
+  "id": "./",
+  "name": "Astha Fitness Nanded — Manager",
+  "short_name": "Astha Fitness",
+  "description": "Members, payments, receipts and body-analysis reports for Astha Fitness Nanded.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "launch_handler": { "client_mode": "navigate-existing" },
+  "background_color": "#f0f2f5",
+  "theme_color": "#15803d",
+  "categories": ["business", "productivity", "health"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Member",
+      "short_name": "New Member",
+      "description": "Add a member and take the first payment",
+      "url": "./index.html?action=new",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Body Analysis",
+      "short_name": "Analysis",
+      "description": "Start a new body-fat report",
+      "url": "./index.html?action=assess",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Receipts",
+      "short_name": "Receipts",
+      "description": "Browse and search receipts",
+      "url": "./index.html?action=receipts",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
