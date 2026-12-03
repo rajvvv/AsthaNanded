@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Astha Fitness">
@@ -302,9 +302,14 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin:0 0
 @keyframes spLoad{to{width:100%}}
 
 /* AUTH SCREEN */
-#authScreen{position:fixed;inset:0;z-index:9998;background:linear-gradient(145deg,#15803d,#166534);display:flex;align-items:center;justify-content:center;padding:16px;transition:opacity .4s ease}
+/* The card itself scrolls when it is taller than the phone, so the page
+   behind never has to scroll (that used to reveal the app at the edges). */
+#authScreen{position:fixed;inset:0;z-index:9998;background:linear-gradient(145deg,#15803d,#166534);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px;transition:opacity .4s ease}
 #authScreen.out{opacity:0;pointer-events:none}
-.auth-card{background:#fff;border-radius:20px;padding:32px 24px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+/* Lock + hide the app shell while the auth screen is open. */
+body.auth-mode{overflow:hidden;background:linear-gradient(145deg,#15803d,#166534)}
+body.auth-mode #hdr,body.auth-mode #screen,body.auth-mode #nav,body.auth-mode #modalRoot{display:none!important}
+.auth-card{background:#fff;border-radius:20px;padding:32px 24px;width:100%;max-width:380px;margin:auto 0;flex:0 0 auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .auth-logo{text-align:center;margin-bottom:20px}
 .auth-logo .a-icon{width:58px;height:58px;border-radius:17px;background:linear-gradient(140deg,#15803d,#22c55e);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;color:#fff;box-shadow:0 8px 22px rgba(21,128,61,.34),inset 0 1px 0 rgba(255,255,255,.25)}
 .auth-logo h2{font-size:20px;font-weight:900;color:#111;letter-spacing:.4px}
@@ -316,7 +321,8 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin:0 0
 .auth-card .btn{margin-top:4px}
 .auth-err{font-size:12px;color:#dc2626;text-align:center;margin-bottom:8px;min-height:16px}
 .auth-foot{text-align:center;margin-top:14px;font-size:12px;color:#6b7280}
-.auth-foot a{color:#15803d;font-weight:700;cursor:pointer}
+.auth-foot a,.auth-foot .alink{color:var(--brand-ink);font-weight:700;cursor:pointer}
+.auth-foot .alink{font:inherit;background:none;border:0;padding:8px 10px;border-radius:8px;font-size:12px}
 .sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:4px;vertical-align:middle}
 .sync-dot.on{background:var(--ok)} .sync-dot.off{background:var(--muted)}
 [data-theme="dark"] .auth-card{background:#141a24;box-shadow:0 20px 60px rgba(0,0,0,.5)}
@@ -578,30 +584,49 @@ function save(){
 }
 
 /* ============ AUTH ============ */
+let _authReturnY=0,_authHideT=0;
 function showAuth(){
-  const el=$('authScreen');el.classList.remove('hidden');
+  const el=$('authScreen');
+  if(!document.body.classList.contains('auth-mode'))_authReturnY=window.scrollY||0;
+  clearTimeout(_authHideT);
+  document.body.classList.add('auth-mode');
+  el.classList.remove('hidden','out');
   el.innerHTML=authHTML('login');
+  el.scrollTop=0;
   wireLabels(el);
 }
-function hideAuth(){const el=$('authScreen');el.classList.add('out');setTimeout(()=>{el.classList.add('hidden');el.classList.remove('out');},400);}
+function hideAuth(){
+  const el=$('authScreen');
+  const wasOpen=document.body.classList.contains('auth-mode');
+  document.body.classList.remove('auth-mode');
+  el.classList.add('out');
+  clearTimeout(_authHideT);
+  _authHideT=setTimeout(()=>{el.classList.add('hidden');el.classList.remove('out');},400);
+  // Layout has to expand back before the old scroll position can be applied.
+  if(wasOpen&&!document.body.classList.contains('auth-mode')){
+    void document.documentElement.offsetHeight;
+    window.scrollTo({top:_authReturnY,left:0,behavior:'instant'});
+  }
+}
+function authTab(t){const el=$('authScreen');el.innerHTML=authHTML(t);el.scrollTop=0;wireLabels(el);}
 function authHTML(tab){
   return '<div class="auth-card"><div class="auth-logo">'+
    '<div class="a-icon">'+mark(32)+'</div>'+
    '<h2>ASTHA FITNESS</h2><small>Nanded · Management</small></div>'+
-   '<div class="auth-tabs"><button class="'+(tab==='login'?'on':'')+'" onclick="$(\'authScreen\').innerHTML=authHTML(\'login\')">Login</button>'+
-   '<button class="'+(tab==='signup'?'on':'')+'" onclick="$(\'authScreen\').innerHTML=authHTML(\'signup\')">Sign Up</button></div>'+
+   '<div class="auth-tabs"><button class="'+(tab==='login'?'on':'')+'" onclick="authTab(\'login\')">Login</button>'+
+   '<button class="'+(tab==='signup'?'on':'')+'" onclick="authTab(\'signup\')">Sign Up</button></div>'+
    '<div class="auth-err" id="authErr"></div>'+
    (tab==='login'?
     '<input id="au_email" type="email" aria-label="Email" placeholder="Email" autocomplete="email">'+
     '<input id="au_pass" type="password" aria-label="Password" placeholder="Password" autocomplete="current-password">'+
     '<button class="btn primary block" onclick="doLogin()">Login</button>'+
-    '<div class="auth-foot"><a onclick="doReset()">Forgot password?</a></div>'
+    '<div class="auth-foot"><button type="button" class="alink" onclick="doReset()">Forgot password?</button></div>'
    :
     '<input id="au_email" type="email" aria-label="Email" placeholder="Email" autocomplete="email">'+
     '<input id="au_pass" type="password" aria-label="Create password" placeholder="Create password (min 6)" autocomplete="new-password">'+
     '<button class="btn primary block" onclick="doSignup()">Create Account</button>'
    )+
-   '<div class="auth-foot" style="margin-top:18px;padding-top:14px;border-top:1px solid #e5e7eb"><a onclick="goOffline()">Use Offline (no cloud sync)</a></div>'+
+   '<div class="auth-foot" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><button type="button" class="alink" onclick="goOffline()">Use Offline (no cloud sync)</button></div>'+
    '</div>';
 }
 function authErr(msg){const el=$('authErr');if(el)el.textContent=msg;}
