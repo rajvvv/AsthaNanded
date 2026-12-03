@@ -1,5 +1,5 @@
 /* Astha Fitness Manager — offline shell */
-const CACHE = 'afn-shell-v4';
+const CACHE = 'afn-shell-v5';
 const ASSETS = [
   './',
   './index.html',

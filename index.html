@@ -1873,7 +1873,7 @@ function settingsHTML(){
   '<div class="card"><div class="fsect" style="margin-top:0">App</div>'+
    '<div class="setrow"><div class="si">'+I('phone',18)+'</div><div class="st"><b>Install App to Home Screen</b><small>Use like a native app</small></div><button class="btn ghost sm" onclick="installApp()">Install</button></div>'+
    '<div class="setrow"><div class="si">'+I('refresh',18)+'</div><div class="st"><b>Hard Refresh / Update App</b><small>Gets latest code. Your data is safe.</small></div><button class="btn ghost sm" onclick="hardRefresh()">Refresh</button></div>'+
-   '<div class="setrow"><div class="si">ℹ️</div><div class="st"><b>App Version: v2.0</b><small>Developed by Rajvardhan</small></div></div></div>';
+   '<div class="setrow"><div class="si">ℹ️</div><div class="st"><b>App Version: v2.1</b><small>Developed by Rajvardhan</small></div></div></div>';
 }
 function gymSave(e){e.preventDefault();db.settings.gym={name:$('g_name').value.trim()||'Astha Fitness Nanded',address:$('g_addr').value.trim(),phone:$('g_phone').value.trim(),footer:$('g_footer').value.trim()};save();toast('Gym profile saved ✅');return false;}
 function toggleTheme(){db.settings.theme=db.settings.theme==='dark'?'light':'dark';save();applyTheme();render();}
